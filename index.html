@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux Command Trainer</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        // 여기 아래에 React 코드를 붙여넣을 겁니다
+        const API_URL = 'http://localhost:5000/api';
+
+        // 여기부터 아티팩트의 코드를 복사해서 붙여넣기
+        // "Linux Command Trainer - Complete Application" 아티팩트의
+        // 모든 코드를 복사하세요 (import React... 부터 시작하는 부분 제외)
+        
+
+        // ==================== Main App ====================
+        export default function App() {
+            const [darkMode, setDarkMode] = useState(true);
+            const [currentUser, setCurrentUser] = useState(null);
+            const [currentView, setCurrentView] = useState('login');
+            const [token, setToken] = useState(null);
+
+            useEffect(() => {
+                if (darkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [darkMode]);
+
+            const handleLogin = (user, accessToken) => {
+                setCurrentUser(user);
+                setToken(accessToken);
+                setCurrentView('dashboard');
+            };
+
+            const handleLogout = () => {
+                setCurrentUser(null);
+                setToken(null);
+                setCurrentView('login');
+            };
+
+            if (!currentUser) {
+                return (
+                    <div className={`min-h-screen ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+                        <div className="flex justify-end p-4">
+                            <button
+                                onClick={() => setDarkMode(!darkMode)}
+                                className="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
+                            >
+                                {darkMode ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5" />}
+                            </button>
+                        </div>
+                        {currentView === 'login' ? (
+                            <LoginForm onLogin={handleLogin} onSwitch={() => setCurrentView('register')} darkMode={darkMode} />
+                        ) : (
+                            <RegisterForm onSwitch={() => setCurrentView('login')} darkMode={darkMode} />
+                        )}
+                    </div>
+                );
+            }
+
+            return (
+                <div className={`min-h-screen ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+                    <Navbar
+                        user={currentUser}
+                        onLogout={handleLogout}
+                        onNavigate={setCurrentView}
+                        currentView={currentView}
+                        darkMode={darkMode}
+                        toggleDarkMode={() => setDarkMode(!darkMode)}
+                    />
+                    <div className="container mx-auto px-4 py-8">
+                        {currentView === 'dashboard' && <Dashboard user={currentUser} token={token} />}
+                        {currentView === 'practice' && <PracticeMode user={currentUser} token={token} />}
+                        {currentView === 'leaderboard' && <Leaderboard token={token} />}
+                        {currentView === 'admin' && currentUser.is_admin && <AdminPanel token={token} />}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== Navbar ====================
+        function Navbar({ user, onLogout, onNavigate, currentView, darkMode, toggleDarkMode }) {
+            return (
+                <nav className="bg-white dark:bg-gray-800 shadow-lg">
+                    <div className="container mx-auto px-4">
+                        <div className="flex justify-between items-center h-16">
+                            <div className="flex items-center space-x-2">
+                                <Terminal className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                                <span className="text-xl font-bold text-gray-900 dark:text-white">Linux Command Trainer</span>
+                            </div>
+
+                            <div className="flex items-center space-x-4">
+                                <NavButton icon={<Home />} label="Dashboard" active={currentView === 'dashboard'} onClick={() => onNavigate('dashboard')} />
+                                <NavButton icon={<Terminal />} label="Practice" active={currentView === 'practice'} onClick={() => onNavigate('practice')} />
+                                <NavButton icon={<Trophy />} label="Leaderboard" active={currentView === 'leaderboard'} onClick={() => onNavigate('leaderboard')} />
+                                {user.is_admin && <NavButton icon={<Settings />} label="Admin" active={currentView === 'admin'} onClick={() => onNavigate('admin')} />}
+
+                                <button onClick={toggleDarkMode} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                                    {darkMode ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5" />}
+                                </button>
+
+                                <div className="flex items-center space-x-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">{user.name}</span>
+                                </div>
+
+                                <button onClick={onLogout} className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900 text-red-600">
+                                    <LogOut className="w-5 h-5" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            );
+        }
+
+        function NavButton({ icon, label, active, onClick }) {
+            return (
+                <button
+                    onClick={onClick}
+                    className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${active
+                            ? 'bg-blue-600 text-white'
+                            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                        }`}
+                >
+                    {React.cloneElement(icon, { className: 'w-5 h-5' })}
+                    <span className="hidden md:inline">{label}</span>
+                </button>
+            );
+        }
+
+        // ==================== Login Form ====================
+        function LoginForm({ onLogin, onSwitch, darkMode }) {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const response = await fetch(`${API_URL}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Login failed');
+                    }
+
+                    onLogin(data.user, data.access_token);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="flex items-center justify-center min-h-[80vh]">
+                    <div className="w-full max-w-md p-8 bg-white dark:bg-gray-800 rounded-xl shadow-2xl">
+                        <div className="flex flex-col items-center mb-8">
+                            <Terminal className="w-16 h-16 text-blue-600 dark:text-blue-400 mb-4" />
+                            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome Back</h2>
+                            <p className="text-gray-600 dark:text-gray-400 mt-2">Login to continue learning</p>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            {error && (
+                                <div className="p-3 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 rounded-lg text-sm">
+                                    {error}
+                                </div>
+                            )}
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username</label>
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    required
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    required
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
+                            >
+                                {loading ? 'Logging in...' : 'Login'}
+                            </button>
+
+                            <div className="text-center text-sm text-gray-600 dark:text-gray-400">
+                                Don't have an account?{' '}
+                                <button onClick={onSwitch} className="text-blue-600 dark:text-blue-400 hover:underline">
+                                    Register here
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== Register Form ====================
+        function RegisterForm({ onSwitch, darkMode }) {
+            const [formData, setFormData] = useState({
+                username: '',
+                password: '',
+                confirmPassword: '',
+                student_id: '',
+                name: ''
+            });
+            const [error, setError] = useState('');
+            const [success, setSuccess] = useState(false);
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+
+                if (formData.password !== formData.confirmPassword) {
+                    setError('Passwords do not match');
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const response = await fetch(`${API_URL}/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            username: formData.username,
+                            password: formData.password,
+                            student_id: formData.student_id,
+                            name: formData.name
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Registration failed');
+                    }
+
+                    setSuccess(true);
+                    setTimeout(() => onSwitch(), 2000);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="flex items-center justify-center min-h-[80vh]">
+                    <div className="w-full max-w-md p-8 bg-white dark:bg-gray-800 rounded-xl shadow-2xl">
+                        <div className="flex flex-col items-center mb-8">
+                            <Users className="w-16 h-16 text-blue-600 dark:text-blue-400 mb-4" />
+                            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Create Account</h2>
+                            <p className="text-gray-600 dark:text-gray-400 mt-2">Join the Linux learning community</p>
+                        </div>
+
+                        {success ? (
+                            <div className="p-4 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200 rounded-lg text-center">
+                                Registration successful! Redirecting to login...
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                {error && (
+                                    <div className="p-3 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 rounded-lg text-sm">
+                                        {error}
+                                    </div>
+                                )}
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username</label>
+                                    <input
+                                        type="text"
+                                        value={formData.username}
+                                        onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Student ID</label>
+                                    <input
+                                        type="text"
+                                        value={formData.student_id}
+                                        onChange={(e) => setFormData({ ...formData, student_id: e.target.value })}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                                    <input
+                                        type="text"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
+                                    <input
+                                        type="password"
+                                        value={formData.password}
+                                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Confirm Password</label>
+                                    <input
+                                        type="password"
+                                        value={formData.confirmPassword}
+                                        onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        required
+                                    />
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
+                                >
+                                    {loading ? 'Creating Account...' : 'Register'}
+                                </button>
+
+                                <div className="text-center text-sm text-gray-600 dark:text-gray-400">
+                                    Already have an account?{' '}
+                                    <button onClick={onSwitch} className="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Login here
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== Dashboard ====================
+        function Dashboard({ user, token }) {
+            const [stats, setStats] = useState(null);
+            const [myRank, setMyRank] = useState(null);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                fetchStats();
+                fetchMyRank();
+            }, []);
+
+            const fetchStats = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/stats/user`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    setStats(data);
+                } catch (error) {
+                    console.error('Error fetching stats:', error);
+                }
+            };
+
+            const fetchMyRank = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/leaderboard/me`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    setMyRank(data);
+                } catch (error) {
+                    console.error('Error fetching rank:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            if (loading) {
+                return <div className="text-center py-12 text-gray-600 dark:text-gray-400">Loading...</div>;
+            }
+
+            return (
+                <div className="space-y-8">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome back, {user.name}!</h1>
+                            <p className="text-gray-600 dark:text-gray-400 mt-2">Student ID: {user.student_id}</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <StatCard
+                            icon={<Trophy className="w-8 h-8" />}
+                            title="Total Points"
+                            value={stats?.total_score || 0}
+                            color="blue"
+                        />
+                        <StatCard
+                            icon={<Award className="w-8 h-8" />}
+                            title="Questions Solved"
+                            value={stats?.questions_solved || 0}
+                            color="green"
+                        />
+                        <StatCard
+                            icon={<Users className="w-8 h-8" />}
+                            title="Your Rank"
+                            value={myRank?.rank || '-'}
+                            color="purple"
+                        />
+                    </div>
+
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Recent Activity</h2>
+                        {stats?.recent_scores && stats.recent_scores.length > 0 ? (
+                            <div className="space-y-3">
+                                {stats.recent_scores.map((score, idx) => (
+                                    <div key={idx} className="flex justify-between items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div>
+                                            <p className="font-medium text-gray-900 dark:text-white">Question #{score.question_id}</p>
+                                            <p className="text-sm text-gray-600 dark:text-gray-400">{new Date(score.completed_at).toLocaleDateString()}</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">+{score.points_earned} pts</p>
+                                            <p className="text-sm text-gray-600 dark:text-gray-400">{score.time_taken}s</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-gray-600 dark:text-gray-400 text-center py-8">No activity yet. Start practicing to see your progress!</p>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function StatCard({ icon, title, value, color }) {
+            const colors = {
+                blue: 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400',
+                green: 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400',
+                purple: 'bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-400'
+            };
+
+            return (
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                    <div className={`inline-flex p-3 rounded-lg ${colors[color]} mb-4`}>
+                        {icon}
+                    </div>
+                    <h3 className="text-gray-600 dark:text-gray-400 text-sm font-medium">{title}</h3>
+                    <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{value}</p>
+                </div>
+            );
+        }
+
+        // ==================== Practice Mode with Terminal ====================
+        function PracticeMode({ user, token }) {
+            const [question, setQuestion] = useState(null);
+            const [sessionKey, setSessionKey] = useState(null);
+            const [terminal, setTerminal] = useState({ output: [], prompt: '$' });
+            const [command, setCommand] = useState('');
+            const [loading, setLoading] = useState(false);
+            const terminalRef = useRef(null);
+
+            useEffect(() => {
+                loadRandomQuestion();
+            }, []);
+
+            useEffect(() => {
+                if (terminalRef.current) {
+                    terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
+                }
+            }, [terminal.output]);
+
+            const loadRandomQuestion = async () => {
+                setLoading(true);
+                try {
+                    const response = await fetch(`${API_URL}/questions/random`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    setQuestion(data.question);
+                    await initTerminal(data.question.id);
+                } catch (error) {
+                    console.error('Error loading question:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const initTerminal = async (questionId) => {
+                try {
+                    const response = await fetch(`${API_URL}/terminal/init`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ question_id: questionId })
+                    });
+                    const data = await response.json();
+                    setSessionKey(data.session_key);
+                    setTerminal({
+                        output: [{ type: 'info', text: 'Terminal initialized. Type "help" for available commands.' }],
+                        prompt: data.prompt
+                    });
+                } catch (error) {
+                    console.error('Error initializing terminal:', error);
+                }
+            };
+
+            const executeCommand = async (e) => {
+                e.preventDefault();
+                if (!command.trim() || !sessionKey) return;
+
+                const currentCommand = command;
+                setCommand('');
+
+                // 명령어 추가
+                setTerminal(prev => ({
+                    ...prev,
+                    output: [...prev.output, { type: 'command', text: prev.prompt + currentCommand }]
+                }));
+
+                if (currentCommand === 'clear') {
+                    setTerminal(prev => ({ ...prev, output: [] }));
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/terminal/execute`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ session_key: sessionKey, command: currentCommand })
+                    });
+                    const data = await response.json();
+
+                    setTerminal(prev => ({
+                        output: [
+                            ...prev.output,
+                            ...(data.output ? [{ type: 'output', text: data.output }] : []),
+                            ...(data.error ? [{ type: 'error', text: data.error }] : [])
+                        ],
+                        prompt: data.prompt
+                    }));
+                } catch (error) {
+                    setTerminal(prev => ({
+                        ...prev,
+                        output: [...prev.output, { type: 'error', text: 'Network error' }]
+                    }));
+                }
+            };
+
+            const submitSolution = async () => {
+                if (!sessionKey) return;
+
+                try {
+                    const response = await fetch(`${API_URL}/terminal/submit`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ session_key: sessionKey })
+                    });
+                    const data = await response.json();
+
+                    if (data.passed) {
+                        setTerminal(prev => ({
+                            ...prev,
+                            output: [
+                                ...prev.output,
+                                { type: 'success', text: `✓ ${data.message}` },
+                                { type: 'success', text: `Points earned: ${data.points}` }
+                            ]
+                        }));
+                        setTimeout(() => loadRandomQuestion(), 3000);
+                    } else {
+                        setTerminal(prev => ({
+                            ...prev,
+                            output: [
+                                ...prev.output,
+                                { type: 'error', text: `✗ ${data.message}` },
+                                ...(data.hint ? [{ type: 'info', text: `Hint: ${data.hint}` }] : [])
+                            ]
+                        }));
+                    }
+                } catch (error) {
+                    console.error('Error submitting solution:', error);
+                }
+            };
+
+            if (loading) {
+                return <div className="text-center py-12 text-gray-600 dark:text-gray-400">Loading question...</div>;
+            }
+
+            return (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Question Panel */}
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Challenge</h2>
+                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${question?.difficulty === 'easy' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
+                                    question?.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
+                                        'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                }`}>
+                                {question?.difficulty}
+                            </span>
+                        </div>
+
+                        {question ? (
+                            <div className="space-y-4">
+                                <div>
+                                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">{question.title}</h3>
+                                    <p className="text-gray-600 dark:text-gray-400">{question.description}</p>
+                                </div>
+
+                                <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <BookOpen className="w-4 h-4" />
+                                    <span>Category: {question.category}</span>
+                                </div>
+
+                                <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <Award className="w-4 h-4" />
+                                    <span>Points: {question.points}</span>
+                                </div>
+
+                                <div className="flex space-x-3 mt-6">
+                                    <button
+                                        onClick={submitSolution}
+                                        className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors"
+                                    >
+                                        Submit Solution
+                                    </button>
+                                    <button
+                                        onClick={loadRandomQuestion}
+                                        className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-semibold transition-colors"
+                                    >
+                                        Skip
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <p className="text-gray-600 dark:text-gray-400">No question available</p>
+                        )}
+                    </div>
+
+                    {/* Terminal Panel */}
+                    <div className="bg-gray-900 rounded-xl shadow-lg overflow-hidden">
+                        <div className="bg-gray-800 px-4 py-2 flex items-center space-x-2">
+                            <div className="flex space-x-2">
+                                <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                            </div>
+                            <span className="text-gray-400 text-sm ml-4">Terminal</span>
+                        </div>
+
+                        <div ref={terminalRef} className="p-4 h-96 overflow-y-auto font-mono text-sm">
+                            {terminal.output.map((line, idx) => (
+                                <div key={idx} className={`mb-1 ${line.type === 'command' ? 'text-white' :
+                                        line.type === 'output' ? 'text-gray-300' :
+                                            line.type === 'error' ? 'text-red-400' :
+                                                line.type === 'success' ? 'text-green-400' :
+                                                    'text-blue-400'
+                                    }`}>
+                                    {line.text}
+                                </div>
+                            ))}
+
+                            <form onSubmit={executeCommand} className="flex items-center mt-2">
+                                <span className="text-green-400 mr-2">{terminal.prompt}</span>
+                                <input
+                                    type="text"
+                                    value={command}
+                                    onChange={(e) => setCommand(e.target.value)}
+                                    className="flex-1 bg-transparent text-white outline-none"
+                                    autoFocus
+                                    placeholder="Type command here..."
+                                />
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== Leaderboard ====================
+        function Leaderboard({ token }) {
+            const [leaderboard, setLeaderboard] = useState([]);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                fetchLeaderboard();
+            }, []);
+
+            const fetchLeaderboard = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/leaderboard`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    setLeaderboard(data.leaderboard || []);
+                } catch (error) {
+                    console.error('Error fetching leaderboard:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            if (loading) {
+                return <div className="text-center py-12 text-gray-600 dark:text-gray-400">Loading leaderboard...</div>;
+            }
+
+            return (
+                <div className="max-w-4xl mx-auto">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-6">
+                            <div className="flex items-center space-x-3">
+                                <Trophy className="w-8 h-8 text-white" />
+                                <h2 className="text-3xl font-bold text-white">Leaderboard</h2>
+                            </div>
+                            <p className="text-blue-100 mt-2">Top performers in Linux Command Training</p>
+                        </div>
+
+                        <div className="p-6">
+                            {leaderboard.length > 0 ? (
+                                <div className="space-y-3">
+                                    {leaderboard.map((entry, idx) => (
+                                        <div
+                                            key={entry.user_id}
+                                            className={`flex items-center justify-between p-4 rounded-lg transition-all ${idx === 0 ? 'bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-400' :
+                                                    idx === 1 ? 'bg-gray-50 dark:bg-gray-700 border-2 border-gray-400' :
+                                                        idx === 2 ? 'bg-orange-50 dark:bg-orange-900/20 border-2 border-orange-400' :
+                                                            'bg-gray-50 dark:bg-gray-700'
+                                                }`}
+                                        >
+                                            <div className="flex items-center space-x-4">
+                                                <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${idx === 0 ? 'bg-yellow-400 text-yellow-900' :
+                                                        idx === 1 ? 'bg-gray-400 text-gray-900' :
+                                                            idx === 2 ? 'bg-orange-400 text-orange-900' :
+                                                                'bg-blue-600 text-white'
+                                                    }`}>
+                                                    {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : entry.rank}
+                                                </div>
+                                                <div>
+                                                    <p className="font-semibold text-gray-900 dark:text-white">{entry.name}</p>
+                                                    <p className="text-sm text-gray-600 dark:text-gray-400">{entry.student_id}</p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{entry.total_points}</p>
+                                                <p className="text-sm text-gray-600 dark:text-gray-400">{entry.questions_solved} solved</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-center text-gray-600 dark:text-gray-400 py-12">No data available yet</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== Admin Panel ====================
+        function AdminPanel({ token }) {
+            const [activeTab, setActiveTab] = useState('questions');
+            const [questions, setQuestions] = useState([]);
+            const [users, setUsers] = useState([]);
+            const [stats, setStats] = useState(null);
+            const [showQuestionForm, setShowQuestionForm] = useState(false);
+
+            useEffect(() => {
+                fetchAdminData();
+            }, [activeTab]);
+
+            const fetchAdminData = async () => {
+                try {
+                    if (activeTab === 'questions') {
+                        const response = await fetch(`${API_URL}/questions`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        const data = await response.json();
+                        setQuestions(data.questions || []);
+                    } else if (activeTab === 'users') {
+                        const response = await fetch(`${API_URL}/admin/users`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        const data = await response.json();
+                        setUsers(data.users || []);
+                    } else if (activeTab === 'stats') {
+                        const response = await fetch(`${API_URL}/admin/stats`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        const data = await response.json();
+                        setStats(data);
+                    }
+                } catch (error) {
+                    console.error('Error fetching admin data:', error);
+                }
+            };
+
+            return (
+                <div className="space-y-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Admin Panel</h2>
+
+                        <div className="flex space-x-4 mb-6 border-b border-gray-200 dark:border-gray-700">
+                            <button
+                                onClick={() => setActiveTab('questions')}
+                                className={`pb-3 px-4 font-medium transition-colors ${activeTab === 'questions'
+                                        ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
+                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                    }`}
+                            >
+                                Questions
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('users')}
+                                className={`pb-3 px-4 font-medium transition-colors ${activeTab === 'users'
+                                        ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
+                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                    }`}
+                            >
+                                Users
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('stats')}
+                                className={`pb-3 px-4 font-medium transition-colors ${activeTab === 'stats'
+                                        ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
+                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                    }`}
+                            >
+                                Statistics
+                            </button>
+                        </div>
+
+                        {activeTab === 'questions' && (
+                            <div className="space-y-4">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Manage Questions</h3>
+                                    <button
+                                        onClick={() => setShowQuestionForm(!showQuestionForm)}
+                                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
+                                    >
+                                        {showQuestionForm ? 'Cancel' : 'Add Question'}
+                                    </button>
+                                </div>
+
+                                {showQuestionForm && <QuestionForm token={token} onSuccess={() => { setShowQuestionForm(false); fetchAdminData(); }} />}
+
+                                <div className="space-y-3">
+                                    {questions.map((q) => (
+                                        <div key={q.id} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <h4 className="font-semibold text-gray-900 dark:text-white">{q.title}</h4>
+                                                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{q.description}</p>
+                                                    <div className="flex space-x-3 mt-2">
+                                                        <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
+                                                            {q.difficulty}
+                                                        </span>
+                                                        <span className="text-xs px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded">
+                                                            {q.category}
+                                                        </span>
+                                                        <span className="text-xs px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded">
+                                                            {q.points} pts
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'users' && (
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Registered Users</h3>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full">
+                                        <thead className="bg-gray-100 dark:bg-gray-700">
+                                            <tr>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Name</th>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Username</th>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Student ID</th>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Role</th>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Joined</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                            {users.map((user) => (
+                                                <tr key={user.id}>
+                                                    <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{user.name}</td>
+                                                    <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{user.username}</td>
+                                                    <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{user.student_id}</td>
+                                                    <td className="px-4 py-3">
+                                                        <span className={`text-xs px-2 py-1 rounded ${user.is_admin
+                                                                ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+                                                                : 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
+                                                            }`}>
+                                                            {user.is_admin ? 'Admin' : 'Student'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
+                                                        {user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'stats' && stats && (
+                            <div className="space-y-6">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">System Statistics</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                        <Users className="w-8 h-8 text-blue-600 dark:text-blue-400 mb-3" />
+                                        <p className="text-sm text-gray-600 dark:text-gray-400">Total Users</p>
+                                        <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.total_users}</p>
+                                    </div>
+                                    <div className="p-6 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                                        <BookOpen className="w-8 h-8 text-green-600 dark:text-green-400 mb-3" />
+                                        <p className="text-sm text-gray-600 dark:text-gray-400">Total Questions</p>
+                                        <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.total_questions}</p>
+                                    </div>
+                                    <div className="p-6 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                                        <Award className="w-8 h-8 text-purple-600 dark:text-purple-400 mb-3" />
+                                        <p className="text-sm text-gray-600 dark:text-gray-400">Total Submissions</p>
+                                        <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.total_submissions}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== Question Form ====================
+        function QuestionForm({ token, onSuccess }) {
+            const [formData, setFormData] = useState({
+                title: '',
+                description: '',
+                difficulty: 'easy',
+                category: 'file',
+                expected_commands: '',
+                validation_type: 'pattern',
+                points: 10,
+                hint: ''
+            });
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const commandsList = formData.expected_commands.split('\n').filter(cmd => cmd.trim());
+
+                    const response = await fetch(`${API_URL}/questions`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            ...formData,
+                            expected_commands: commandsList,
+                            initial_state: {}
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Failed to create question');
+                    }
+
+                    onSuccess();
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="p-6 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Add New Question</h4>
+
+                    {error && (
+                        <div className="p-3 mb-4 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 rounded-lg text-sm">
+                            {error}
+                        </div>
+                    )}
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
+                                <input
+                                    type="text"
+                                    value={formData.title}
+                                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                    required
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Points</label>
+                                <input
+                                    type="number"
+                                    value={formData.points}
+                                    onChange={(e) => setFormData({ ...formData, points: parseInt(e.target.value) })}
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                    min="1"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                            <textarea
+                                value={formData.description}
+                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                rows="3"
+                                required
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Difficulty</label>
+                                <select
+                                    value={formData.difficulty}
+                                    onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                >
+                                    <option value="easy">Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                                <select
+                                    value={formData.category}
+                                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                >
+                                    <option value="file">File Operations</option>
+                                    <option value="directory">Directory Management</option>
+                                    <option value="permissions">Permissions</option>
+                                    <option value="text">Text Processing</option>
+                                    <option value="search">Search & Find</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Validation Type</label>
+                                <select
+                                    value={formData.validation_type}
+                                    onChange={(e) => setFormData({ ...formData, validation_type: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                >
+                                    <option value="pattern">Pattern Match</option>
+                                    <option value="exact">Exact Match</option>
+                                    <option value="state">State Check</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Expected Commands (one per line)
+                            </label>
+                            <textarea
+                                value={formData.expected_commands}
+                                onChange={(e) => setFormData({ ...formData, expected_commands: e.target.value })}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-mono text-sm"
+                                rows="4"
+                                placeholder="mkdir projects&#10;cd projects&#10;touch readme.txt"
+                                required
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Hint (optional)</label>
+                            <input
+                                type="text"
+                                value={formData.hint}
+                                onChange={(e) => setFormData({ ...formData, hint: e.target.value })}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                placeholder="Try using mkdir command..."
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
+                        >
+                            {loading ? 'Creating...' : 'Create Question'}
+                        </button>
+                    </form>
+                </div>
+            );
+        }
+
+    </script>
+</body>
+
+</html>

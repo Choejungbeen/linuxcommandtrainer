@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux Command Trainer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+        }
+
+        /* 네비게이션 */
+        .navbar {
+            background: #16213e;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ecca3;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: #eee;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #4ecca3;
+            color: #16213e;
+        }
+
+        .nav-btn.active {
+            background: #4ecca3;
+            color: #16213e;
+        }
+
+        /* 컨테이너 */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* 로그인 폼 */
+        .login-container {
+            max-width: 400px;
+            margin: 5rem auto;
+            background: #16213e;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4ecca3;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #0f3460;
+            border-radius: 5px;
+            background: #0f3460;
+            color: #eee;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4ecca3;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #4ecca3;
+            color: #16213e;
+        }
+
+        .btn-primary:hover {
+            background: #3dba8f;
+        }
+
+        .btn-secondary {
+            background: #0f3460;
+            color: #eee;
+            margin-top: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #1a4d7a;
+        }
+
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .alert-error {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .alert-success {
+            background: #2ecc71;
+            color: white;
+        }
+
+        /* 대시보드 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.3);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #4ecca3;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ecca3;
+        }
+
+        .stat-label {
+            color: #aaa;
+            margin-top: 0.5rem;
+        }
+
+        /* 터미널 */
+        .terminal-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .question-panel {
+            background: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .terminal {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: #333;
+            padding: 0.5rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .terminal-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-btn.red { background: #ff5f56; }
+        .terminal-btn.yellow { background: #ffbd2e; }
+        .terminal-btn.green { background: #27c93f; }
+
+        .terminal-body {
+            padding: 1rem;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .terminal-line {
+            margin-bottom: 0.5rem;
+        }
+
+        .terminal-prompt {
+            color: #4ecca3;
+        }
+
+        .terminal-output {
+            color: #eee;
+        }
+
+        .terminal-error {
+            color: #ff5555;
+        }
+
+        .terminal-input {
+            display: flex;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .terminal-input input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #eee;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            outline: none;
+            padding: 0.25rem 0;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .difficulty-easy { background: #2ecc71; color: white; }
+        .difficulty-medium { background: #f39c12; color: white; }
+        .difficulty-hard { background: #e74c3c; color: white; }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* 리더보드 */
+        .leaderboard {
+            background: #16213e;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #0f3460;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            transition: transform 0.2s;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(5px);
+        }
+
+        .leaderboard-item.rank-1 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+        }
+
+        .leaderboard-item.rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+            color: #000;
+        }
+
+        .leaderboard-item.rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #e8a572);
+            color: #000;
+        }
+
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #4ecca3;
+            color: #16213e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* 관리자 패널 */
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #0f3460;
+        }
+
+        .admin-tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .admin-tab.active {
+            color: #4ecca3;
+            border-bottom-color: #4ecca3;
+        }
+
+        .question-form {
+            background: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #0f3460;
+            border-radius: 5px;
+            background: #0f3460;
+            color: #eee;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #0f3460;
+            border-radius: 5px;
+            background: #0f3460;
+            color: #eee;
+            font-size: 1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4ecca3;
+        }
+
+        @media (max-width: 768px) {
+            .terminal-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar hidden" id="navbar">
+        <div class="navbar-brand">🖥️ Linux Command Trainer</div>
+        <div class="navbar-menu">
+            <button class="nav-btn active" onclick="showView('dashboard')">대시보드</button>
+            <button class="nav-btn" onclick="showView('practice')">연습하기</button>
+            <button class="nav-btn" onclick="showView('leaderboard')">순위</button>
+            <button class="nav-btn admin-only hidden" onclick="showView('admin')">관리자</button>
+        </div>
+        <div class="user-info">
+            <span id="userName"></span>
+            <button class="nav-btn" onclick="logout()">로그아웃</button>
+        </div>
+    </nav>
+
+    <!-- 로그인 화면 -->
+    <div class="login-container" id="loginView">
+        <div class="login-header">
+            <div class="login-icon">🖥️</div>
+            <h1>Linux Command Trainer</h1>
+            <p>명령어를 배우고 마스터하세요!</p>
+        </div>
+
+        <div id="loginAlert"></div>
+
+        <div id="loginForm">
+            <div class="form-group">
+                <label>사용자명</label>
+                <input type="text" id="loginUsername" value="admin" placeholder="사용자명 입력">
+            </div>
+            <div class="form-group">
+                <label>비밀번호</label>
+                <input type="password" id="loginPassword" value="admin123" placeholder="비밀번호 입력">
+            </div>
+            <button class="btn btn-primary" onclick="login()">로그인</button>
+            <button class="btn btn-secondary" onclick="showRegister()">회원가입</button>
+        </div>
+
+        <div id="registerForm" class="hidden">
+            <div class="form-group">
+                <label>사용자명</label>
+                <input type="text" id="regUsername" placeholder="사용자명">
+            </div>
+            <div class="form-group">
+                <label>학번</label>
+                <input type="text" id="regStudentId" placeholder="학번">
+            </div>
+            <div class="form-group">
+                <label>이름</label>
+                <input type="text" id="regName" placeholder="이름">
+            </div>
+            <div class="form-group">
+                <label>비밀번호</label>
+                <input type="password" id="regPassword" placeholder="비밀번호">
+            </div>
+            <div class="form-group">
+                <label>비밀번호 확인</label>
+                <input type="password" id="regPasswordConfirm" placeholder="비밀번호 확인">
+            </div>
+            <button class="btn btn-primary" onclick="register()">가입하기</button>
+            <button class="btn btn-secondary" onclick="showLogin()">로그인으로</button>
+        </div>
+    </div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="container hidden" id="mainContainer">
+        <!-- 대시보드 -->
+        <div id="dashboardView" class="hidden">
+            <h2 style="margin-bottom: 1.5rem;">대시보드</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-value" id="totalPoints">0</div>
+                    <div class="stat-label">총 점수</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="solvedCount">0</div>
+                    <div class="stat-label">해결한 문제</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="myRank">-</div>
+                    <div class="stat-label">내 순위</div>
+                </div>
+            </div>
+
+            <div class="leaderboard">
+                <h3 style="margin-bottom: 1rem;">최근 활동</h3>
+                <div id="recentActivity">
+                    <p style="color: #aaa; text-align: center; padding: 2rem;">아직 활동이 없습니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 연습하기 -->
+        <div id="practiceView" class="hidden">
+            <h2 style="margin-bottom: 1.5rem;">연습하기</h2>
+            <div class="terminal-container">
+                <div class="question-panel">
+                    <h3 id="questionTitle">문제 로딩 중...</h3>
+                    <span class="difficulty-badge difficulty-easy" id="questionDifficulty">Easy</span>
+                    <p id="questionDesc" style="margin: 1rem 0; line-height: 1.6;"></p>
+                    <div style="color: #4ecca3; margin-top: 1rem;">
+                        <strong>📝 점수:</strong> <span id="questionPoints">0</span>점
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="submitSolution()">제출하기</button>
+                        <button class="btn btn-secondary" onclick="loadQuestion()">다음 문제</button>
+                    </div>
+                    <div id="resultMessage" style="margin-top: 1rem;"></div>
+                </div>
+
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-btn red"></div>
+                        <div class="terminal-btn yellow"></div>
+                        <div class="terminal-btn green"></div>
+                        <span style="color: #aaa; margin-left: 1rem; font-size: 0.875rem;">Terminal</span>
+                    </div>
+                    <div class="terminal-body" id="terminalOutput">
+                        <div class="terminal-line">
+                            <span style="color: #4ecca3;">Welcome to Linux Command Trainer!</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span style="color: #aaa;">Type 'help' for available commands.</span>
+                        </div>
+                    </div>
+                    <div style="padding: 0 1rem 1rem 1rem; background: #000;">
+                        <div class="terminal-input">
+                            <span class="terminal-prompt" id="terminalPrompt">student@trainer:~$</span>
+                            <input type="text" id="terminalInput" onkeypress="handleTerminalInput(event)" autofocus>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 리더보드 -->
+        <div id="leaderboardView" class="hidden">
+            <h2 style="margin-bottom: 1.5rem;">🏆 리더보드</h2>
+            <div class="leaderboard" id="leaderboardList">
+                <p style="color: #aaa; text-align: center; padding: 2rem;">로딩 중...</p>
+            </div>
+        </div>
+
+        <!-- 관리자 패널 -->
+        <div id="adminView" class="hidden">
+            <h2 style="margin-bottom: 1.5rem;">⚙️ 관리자 패널</h2>
+            
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="showAdminTab('questions')">문제 관리</button>
+                <button class="admin-tab" onclick="showAdminTab('users')">사용자 관리</button>
+                <button class="admin-tab" onclick="showAdminTab('stats')">통계</button>
+            </div>
+
+            <!-- 문제 관리 -->
+            <div id="adminQuestions">
+                <button class="btn btn-primary" style="width: auto; margin-bottom: 1rem;" onclick="toggleQuestionForm()">
+                    ➕ 새 문제 추가
+                </button>
+
+                <div class="question-form hidden" id="questionForm">
+                    <h3 style="margin-bottom: 1rem;">문제 추가</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>제목</label>
+                            <input type="text" id="qTitle" placeholder="문제 제목">
+                        </div>
+                        <div class="form-group">
+                            <label>점수</label>
+                            <input type="number" id="qPoints" value="10" min="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>설명</label>
+                        <textarea id="qDescription" placeholder="문제 설명"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>난이도</label>
+                            <select id="qDifficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>카테고리</label>
+                            <select id="qCategory">
+                                <option value="file">파일 조작</option>
+                                <option value="directory">디렉토리 관리</option>
+                                <option value="text">텍스트 처리</option>
+                                <option value="search">검색</option>
+                                <option value="permissions">권한</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>예상 명령어 (한 줄에 하나씩)</label>
+                        <textarea id="qCommands" placeholder="mkdir test&#10;cd test&#10;touch file.txt"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>힌트 (선택)</label>
+                        <input type="text" id="qHint" placeholder="힌트 입력">
+                    </div>
+                    <button class="btn btn-primary" onclick="createQuestion()">문제 생성</button>
+                </div>
+
+                <div class="leaderboard" id="questionsList">
+                    <p style="color: #aaa; text-align: center; padding: 2rem;">로딩 중...</p>
+                </div>
+            </div>
+
+            <!-- 사용자 관리 -->
+            <div id="adminUsers" class="hidden">
+                <div class="leaderboard" id="usersList">
+                    <p style="color: #aaa; text-align: center; padding: 2rem;">로딩 중...</p>
+                </div>
+            </div>
+
+            <!-- 통계 -->
+            <div id="adminStats" class="hidden">
+                <div class="stats-grid" id="adminStatsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">전체 사용자</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value" id="totalQuestions">0</div>
+                        <div class="stat-label">전체 문제</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✍️</div>
+                        <div class="stat-value" id="totalSubmissions">0</div>
+                        <div class="stat-label">전체 제출</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+        let token = null;
+        let sessionKey = null;
+        let currentQuestion = null;
+
+        // 로그인
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.access_token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    showMainApp();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('서버 연결 실패', 'error');
+            }
+        }
+
+        // 회원가입
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const studentId = document.getElementById('regStudentId').value;
+            const name = document.getElementById('regName').value;
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            
+            if (password !== passwordConfirm) {
+                showAlert('비밀번호가 일치하지 않습니다', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, student_id: studentId, name, password})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('가입 성공! 로그인하세요.', 'success');
+                    setTimeout(showLogin, 2000);
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('서버 연결 실패', 'error');
+            }
+        }
+
+        // 메인 앱 표시
+        function showMainApp() {
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('navbar').classList.remove('hidden');
+            document.getElementById('mainContainer').classList.remove('hidden');
+            document.getElementById('userName').textContent = currentUser.name;
+            
+            if (currentUser.is_admin) {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+            }
+            
+            showView('dashboard');
+            loadDashboard();
+        }
+
+        // 뷰 전환
+        function showView(viewName) {
+            document.querySelectorAll('#mainContainer > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById(viewName + 'View').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (viewName === 'dashboard') loadDashboard();
+            else if (viewName === 'practice') loadPractice();
+            else if (viewName === 'leaderboard') loadLeaderboard();
+            else if (viewName === 'admin') loadAdmin();
+        }
+
+        // 대시보드 로드
+        async function loadDashboard() {
+            try {
+                const stats = await fetchAPI('/stats/user');
+                document.getElementById('totalPoints').textContent = stats.total_score || 0;
+                document.getElementById('solvedCount').textContent = stats.questions_solved || 0;
+                
+                const rank = await fetchAPI('/leaderboard/me');
+                document.getElementById('myRank').textContent = rank.rank || '-';
+                
+                if (stats.recent_scores && stats.recent_scores.length > 0) {
+                    const html = stats.recent_scores.map(s => `
+                        <div class="leaderboard-item">
+                            <div>
+                                <strong>문제 #${s.question_id}</strong>
+                                <div style="color: #aaa; font-size: 0.875rem;">${new Date(s.completed_at).toLocaleDateString()}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #4ecca3; font-weight: bold;">+${s.points_earned}점</div>
+                                <div style="color: #aaa; font-size: 0.875rem;">${s.time_taken}초</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    document.getElementById('recentActivity').innerHTML = html;
+                }
+            } catch (err) {
+                console.error('대시보드 로드 실패:', err);
+            }
+        }
+
+        // 연습 시작
+        async function loadPractice() {
+            await loadQuestion();
+        }
+
+        // 문제 로드
+        async function loadQuestion() {
+            try {
+                const data = await fetchAPI('/questions/random');
+                currentQuestion = data.question;
+                
+                document.getElementById('questionTitle').textContent = currentQuestion.title;
+                document.getElementById('questionDesc').textContent = currentQuestion.description;
+                document.getElementById('questionPoints').textContent = currentQuestion.points;
+                document.getElementById('questionDifficulty').textContent = currentQuestion.difficulty;
+                document.getElementById('questionDifficulty').className = `difficulty-badge difficulty-${currentQuestion.difficulty}`;
+                document.getElementById('resultMessage').innerHTML = '';
+                
+                // 터미널 초기화
+                const initData = await fetchAPI('/terminal/init', 'POST', {question_id: currentQuestion.id});
+                sessionKey = initData.session_key;
+                
+                document.getElementById('terminalOutput').innerHTML = `
+                    <div class="terminal-line"><span style="color: #4ecca3;">터미널 초기화 완료!</span></div>
+                    <div class="terminal-line"><span style="color: #aaa;">문제를 해결하기 위한 명령어를 입력하세요.</span></div>
+                `;
+                document.getElementById('terminalPrompt').textContent = initData.prompt;
+            } catch (err) {
+                console.error('문제 로드 실패:', err);
+            }
+        }
+
+        // 터미널 입력
+        async function handleTerminalInput(e) {
+            if (e.key !== 'Enter') return;
+            
+            const input = document.getElementById('terminalInput');
+            const command = input.value.trim();
+            if (!command) return;
+            
+            input.value = '';
+            
+            const output = document.getElementById('terminalOutput');
+            output.innerHTML += `<div class="terminal-line"><span class="terminal-prompt">${document.getElementById('terminalPrompt').textContent}</span> ${command}</div>`;
+            
+            if (command === 'clear') {
+                output.innerHTML = '';
+                return;
+            }
+            
+            try {
+                const result = await fetchAPI('/terminal/execute', 'POST', {session_key: sessionKey, command});
+                
+                if (result.output) {
+                    output.innerHTML += `<div class="terminal-line terminal-output">${result.output}</div>`;
+                }
+                if (result.error) {
+                    output.innerHTML += `<div class="terminal-line terminal-error">${result.error}</div>`;
+                }
+                
+                document.getElementById('terminalPrompt').textContent = result.prompt;
+                output.scrollTop = output.scrollHeight;
+            } catch (err) {
+                output.innerHTML += `<div class="terminal-line terminal-error">명령 실행 실패</div>`;
+            }
+        }
+
+        // 솔루션 제출
+        async function submitSolution() {
+            try {
+                const result = await fetchAPI('/terminal/submit', 'POST', {session_key: sessionKey});
+                
+                const msgDiv = document.getElementById('resultMessage');
+                if (result.passed) {
+                    msgDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ 정답!</strong><br>
+                            ${result.message}<br>
+                            획득 점수: <strong>${result.points}점</strong>
+                        </div>
+                    `;
+                    setTimeout(loadQuestion, 3000);
+                } else {
+                    msgDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            <strong>❌ 오답</strong><br>
+                            ${result.message}
+                            ${result.hint ? `<br><br>💡 힌트: ${result.hint}` : ''}
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('resultMessage').innerHTML = `
+                    <div class="alert alert-error">제출 실패: ${err.message}</div>
+                `;
+            }
+        }
+
+        // 리더보드 로드
+        async function loadLeaderboard() {
+            try {
+                const data = await fetchAPI('/leaderboard');
+                const list = document.getElementById('leaderboardList');
+                
+                if (data.leaderboard && data.leaderboard.length > 0) {
+                    const html = data.leaderboard.map((item, idx) => `
+                        <div class="leaderboard-item rank-${idx + 1}">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="rank-badge">${idx < 3 ? ['🥇','🥈','🥉'][idx] : item.rank}</div>
+                                <div>
+                                    <strong>${item.name}</strong>
+                                    <div style="font-size: 0.875rem; opacity: 0.8;">${item.student_id}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.5rem; font-weight: bold;">${item.total_points}</div>
+                                <div style="font-size: 0.875rem; opacity: 0.8;">${item.questions_solved}문제</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    list.innerHTML = html;
+                } else {
+                    list.innerHTML = '<p style="color: #aaa; text-align: center; padding: 2rem;">아직 데이터가 없습니다.</p>';
+                }
+            } catch (err) {
+                console.error('리더보드 로드 실패:', err);
+            }
+        }
+
+        // 관리자 패널 로드
+        async function loadAdmin() {
+            showAdminTab('questions');
+        }
+
+        // 관리자 탭 전환
+        async function showAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('adminQuestions').classList.add('hidden');
+            document.getElementById('adminUsers').classList.add('hidden');
+            document.getElementById('adminStats').classList.add('hidden');
+            
+            document.getElementById('admin' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.remove('hidden');
+            
+            if (tabName === 'questions') await loadQuestions();
+            else if (tabName === 'users') await loadUsers();
+            else if (tabName === 'stats') await loadAdminStats();
+        }
+
+        // 문제 목록 로드
+        async function loadQuestions() {
+            try {
+                const data = await fetchAPI('/questions');
+                const list = document.getElementById('questionsList');
+                
+                if (data.questions && data.questions.length > 0) {
+                    const html = data.questions.map(q => `
+                        <div class="leaderboard-item">
+                            <div>
+                                <strong>${q.title}</strong>
+                                <div style="margin-top: 0.5rem;">
+                                    <span class="difficulty-badge difficulty-${q.difficulty}">${q.difficulty}</span>
+                                    <span style="color: #aaa; margin-left: 0.5rem;">${q.category}</span>
+                                    <span style="color: #4ecca3; margin-left: 0.5rem;">${q.points}점</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    list.innerHTML = html;
+                } else {
+                    list.innerHTML = '<p style="color: #aaa; text-align: center; padding: 2rem;">문제가 없습니다.</p>';
+                }
+            } catch (err) {
+                console.error('문제 목록 로드 실패:', err);
+            }
+        }
+
+        // 사용자 목록 로드
+        async function loadUsers() {
+            try {
+                const data = await fetchAPI('/admin/users');
+                const list = document.getElementById('usersList');
+                
+                if (data.users && data.users.length > 0) {
+                    const html = data.users.map(u => `
+                        <div class="leaderboard-item">
+                            <div>
+                                <strong>${u.name}</strong>
+                                <div style="color: #aaa; font-size: 0.875rem; margin-top: 0.25rem;">
+                                    ${u.username} | ${u.student_id}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="difficulty-badge ${u.is_admin ? 'difficulty-hard' : 'difficulty-easy'}">
+                                    ${u.is_admin ? '관리자' : '학생'}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('');
+                    list.innerHTML = html;
+                } else {
+                    list.innerHTML = '<p style="color: #aaa; text-align: center; padding: 2rem;">사용자가 없습니다.</p>';
+                }
+            } catch (err) {
+                console.error('사용자 목록 로드 실패:', err);
+            }
+        }
+
+        // 관리자 통계 로드
+        async function loadAdminStats() {
+            try {
+                const data = await fetchAPI('/admin/stats');
+                document.getElementById('totalUsers').textContent = data.total_users || 0;
+                document.getElementById('totalQuestions').textContent = data.total_questions || 0;
+                document.getElementById('totalSubmissions').textContent = data.total_submissions || 0;
+            } catch (err) {
+                console.error('통계 로드 실패:', err);
+            }
+        }
+
+        // 문제 생성
+        async function createQuestion() {
+            const title = document.getElementById('qTitle').value;
+            const description = document.getElementById('qDescription').value;
+            const difficulty = document.getElementById('qDifficulty').value;
+            const category = document.getElementById('qCategory').value;
+            const points = parseInt(document.getElementById('qPoints').value);
+            const commands = document.getElementById('qCommands').value.split('\n').filter(c => c.trim());
+            const hint = document.getElementById('qHint').value;
+            
+            if (!title || !description || commands.length === 0) {
+                alert('필수 항목을 모두 입력하세요.');
+                return;
+            }
+            
+            try {
+                await fetchAPI('/questions', 'POST', {
+                    title, description, difficulty, category, points,
+                    expected_commands: commands,
+                    validation_type: 'pattern',
+                    hint: hint || null
+                });
+                
+                alert('문제가 생성되었습니다!');
+                document.getElementById('questionForm').classList.add('hidden');
+                document.getElementById('qTitle').value = '';
+                document.getElementById('qDescription').value = '';
+                document.getElementById('qCommands').value = '';
+                document.getElementById('qHint').value = '';
+                await loadQuestions();
+            } catch (err) {
+                alert('문제 생성 실패: ' + err.message);
+            }
+        }
+
+        // 문제 폼 토글
+        function toggleQuestionForm() {
+            document.getElementById('questionForm').classList.toggle('hidden');
+        }
+
+        // 로그아웃
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            token = null;
+            currentUser = null;
+            document.getElementById('navbar').classList.add('hidden');
+            document.getElementById('mainContainer').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            showLogin();
+        }
+
+        // 로그인/회원가입 화면 전환
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginAlert').innerHTML = '';
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginAlert').innerHTML = '';
+        }
+
+        // 알림 표시
+        function showAlert(message, type) {
+            const alert = document.getElementById('loginAlert');
+            alert.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        // API 호출 헬퍼
+        async function fetchAPI(endpoint, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token ? `Bearer ${token}` : ''
+                }
+            };
+            
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+            
+            const response = await fetch(API_URL + endpoint, options);
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'API 요청 실패');
+            }
+            
+            return data;
+        }
+
+        // 페이지 로드 시 자동 로그인 체크
+        window.onload = function() {
+            const savedToken = localStorage.getItem('token');
+            const savedUser = localStorage.getItem('user');
+            
+            if (savedToken && savedUser) {
+                token = savedToken;
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+        };
+    </script>
+</body>
+</html>
